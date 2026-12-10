@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "203035990368",
+    "project_id": "cargolink-9ae50",
+    "storage_bucket": "cargolink-9ae50.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:203035990368:android:5c8a7c65e054147ceb6605",
+        "android_client_info": {
+          "package_name": "com.cargolink.cargolink_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYmYrBed3aCMC-C9thaXsJr50FumslOqk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

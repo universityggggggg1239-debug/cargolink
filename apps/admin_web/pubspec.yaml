@@ -1,0 +1,29 @@
+name: cargolink_admin
+description: CargoLink admin dashboard (Flutter Web).
+version: 0.1.0+1
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cargolink_core:
+    path: ../../packages/core
+  cargolink_data:
+    path: ../../packages/data
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+
+  # Added in later phases: flutter_map, latlong2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// CargoLink Firestore security rules.
+// Roles live in users/{uid}.role: customer | driver | helper | admin.
+// Phone numbers stay private: users/{uid} is readable only by the owner and the admin.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    function isStaff() { return signedIn() && me().role in ['driver', 'helper']; }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function canSeeBooking(b) {
+      return isAdmin() || b.customerId == uid() || b.driverId == uid() || uid() in b.helperIds;
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if signedIn() && (userId == uid() || isAdmin());
+      // Sign-up: nobody can make themselves admin or verified.
+      allow create: if signedIn() && userId == uid()
+        && request.resource.data.role in ['customer', 'driver', 'helper']
+        && request.resource.data.verified == false;
+      allow update: if isAdmin()
+        || (userId == uid() && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['role', 'verified']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- bookings ----------
+    match /bookings/{bookingId} {
+      allow read: if signedIn() && canSeeBooking(resource.data);
+
+      allow create: if signedIn()
+        && request.resource.data.customerId == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.driverId == null;
+
+      allow update: if isAdmin()
+        // customer may cancel while still pending
+        || (resource.data.customerId == uid()
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'cancelled'
+            && onlyChanges(['status', 'cancelledAt']))
+        // assigned driver moves the trip forward (QR scans)
+        || (resource.data.driverId == uid()
+            && request.resource.data.status in ['pickedUp', 'inTransit', 'delivered']
+            && onlyChanges(['status', 'pickupScannedAt', 'deliveryScannedAt']));
+
+      allow delete: if isAdmin();
+
+      // ---------- chat ----------
+      match /messages/{messageId} {
+        function booking() { return get(/databases/$(database)/documents/bookings/$(bookingId)).data; }
+
+        allow read: if signedIn() && canSeeBooking(booking());
+        allow create: if signedIn() && canSeeBooking(booking())
+          && request.resource.data.senderId == uid();
+        // the receiver caches a translation on the message
+        allow update: if signedIn() && canSeeBooking(booking()) && onlyChanges(['translations']);
+        allow delete: if false;
+      }
+    }
+
+    // ---------- booking number counter (CL-1001, CL-1002, ...) ----------
+    // Only ever goes up by exactly one, inside the booking-create transaction.
+    match /counters/bookings {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.next == 1001;
+      allow update: if signedIn() && request.resource.data.next == resource.data.next + 1;
+    }
+
+    // ---------- live driver locations ----------
+    match /locations/{driverId} {
+      allow read: if signedIn();
+      allow write: if isStaff() && driverId == uid();
+    }
+
+    // ---------- pricing and other config ----------
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- vehicles and Saver groups ----------
+    match /vehicles/{vehicleId} {
+      allow read: if isAdmin() || isStaff();
+      allow write: if isAdmin();
+    }
+    match /saverGroups/{groupId} {
+      allow read: if isAdmin() || isStaff();
+      allow write: if isAdmin();
+    }
+  }
+}
