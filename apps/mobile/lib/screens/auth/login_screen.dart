@@ -147,8 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text('No account? ', style: TextStyle(color: AppColors.textSecondary)),
                 GestureDetector(
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignupScreen())),
-                  child: const Text('Sign Up',
-                      style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w600)),
+                  child: const Text('Sign Up', style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w600)),
                 ),
               ]),
             ),

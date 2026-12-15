@@ -108,8 +108,7 @@ class _CustomersPageState extends State<CustomersPage> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     onTap: () => showBookingDetail(context, b),
-                    title: Text('${b.code} · ${b.items.isEmpty ? 'Cargo' : b.items.first.name}',
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text('${b.code} · ${b.cargoSummary}', style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('${b.pickup.address} → ${b.drop.address}\n'
                         '${_date(b.createdAt)} · ${b.mode.label} · ${formatPkr(b.price)}'),
                     isThreeLine: true,

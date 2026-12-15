@@ -11,14 +11,21 @@ export 'src/models/cargo_item.dart';
 export 'src/models/pricing_config.dart';
 export 'src/models/booking.dart';
 export 'src/models/app_user.dart';
+export 'src/models/driver_location.dart';
+export 'src/models/saver_group.dart';
+export 'src/models/chat_message.dart';
 
 // Business rules (pure Dart, unit-tested)
 export 'src/logic/helper_rules.dart';
 export 'src/logic/vehicle_selector.dart';
 export 'src/logic/pricing_engine.dart';
 export 'src/logic/qr_payload.dart';
+export 'src/logic/qr_check.dart';
+export 'src/logic/geo.dart';
+export 'src/logic/saver_planner.dart';
 export 'src/logic/format.dart';
 export 'src/logic/booking_progress.dart';
+export 'src/logic/ar_measure.dart';
 
 // Demo data (until Firestore is connected)
 export 'src/demo/demo_data.dart';

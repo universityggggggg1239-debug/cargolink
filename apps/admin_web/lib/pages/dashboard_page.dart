@@ -38,10 +38,8 @@ class _DashboardPageState extends State<DashboardPage> {
       _Kpi('${store.countBy(BookingStatus.delivered)}', 'Delivered', Icons.task_alt, AppColors.successText,
           () => openRequests(BookingStatus.delivered)),
       _Kpi(formatThousands(store.revenue), 'Revenue (PKR)', Icons.payments_outlined, AppColors.orange, null),
-      _Kpi(formatThousands(store.avgOrderValue), 'Avg order (PKR)', Icons.receipt_long_outlined, AppColors.navy,
-          null),
-      _Kpi('${store.pendingStaff}', 'Staff to verify', Icons.verified_user_outlined, AppColors.dangerText,
-          openDrivers),
+      _Kpi(formatThousands(store.avgOrderValue), 'Avg order (PKR)', Icons.receipt_long_outlined, AppColors.navy, null),
+      _Kpi('${store.pendingStaff}', 'Staff to verify', Icons.verified_user_outlined, AppColors.dangerText, openDrivers),
     ];
 
     final series = store.daily(_days);
@@ -81,8 +79,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final attention = _AttentionCard(
       items: store.needsAttention(),
       loaded: store.bookingsLoaded,
-      onTap: (item) =>
-          item.target == AttentionTarget.drivers ? openDrivers() : openRequests(item.filter),
+      onTap: (item) => item.target == AttentionTarget.drivers ? openDrivers() : openRequests(item.filter),
     );
 
     final pipeline = SectionCard(
@@ -429,8 +426,7 @@ class _Pipeline extends StatelessWidget {
                 ),
                 child: Column(children: [
                   Text('${stages[i].$2}',
-                      style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700, color: stages[i].$1.textColor)),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: stages[i].$1.textColor)),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -560,8 +556,7 @@ class _TeamCard extends StatelessWidget {
         Text('${online.length} online · $verifiedDrivers verified driver(s) · $verifiedHelpers helper(s)',
             style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         const SizedBox(height: 10),
-        if (online.isEmpty)
-          const _Empty('Nobody is online. Drivers and helpers go online from the mobile app.'),
+        if (online.isEmpty) const _Empty('Nobody is online. Drivers and helpers go online from the mobile app.'),
         for (final u in online.take(6))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

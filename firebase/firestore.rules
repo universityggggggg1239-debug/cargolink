@@ -25,9 +25,13 @@ service cloud.firestore {
       allow create: if signedIn() && userId == uid()
         && request.resource.data.role in ['customer', 'driver', 'helper']
         && request.resource.data.verified == false;
+      // Users edit their own profile, but never their role or verification, and CNIC / licence
+      // photos are locked once the admin has verified them (so a checked document cannot be swapped).
       allow update: if isAdmin()
-        || (userId == uid() && !request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['role', 'verified']));
+        || (userId == uid()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'verified'])
+            && !(resource.data.get('verified', false) == true
+                 && request.resource.data.diff(resource.data).affectedKeys().hasAny(['cnicUrl', 'licenceUrl'])));
       allow delete: if isAdmin();
     }
 
@@ -66,6 +70,11 @@ service cloud.firestore {
       }
     }
 
+    // ---------- admin: all chats at once (collection-group query on "messages") ----------
+    match /{path=**}/messages/{messageId} {
+      allow read: if isAdmin();
+    }
+
     // ---------- booking number counter (CL-1001, CL-1002, ...) ----------
     // Only ever goes up by exactly one, inside the booking-create transaction.
     match /counters/bookings {
@@ -75,8 +84,17 @@ service cloud.firestore {
     }
 
     // ---------- live driver locations ----------
+
+
+    // Readable by the admin, the driver themselves, and the customers whose goods are in the vehicle
+    // (customerIds: one customer, or several on a Saver run).
+    // A missing document (driver not sharing) is readable so the tracking screen can say so.
     match /locations/{driverId} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (
+        isAdmin()
+        || driverId == uid()
+        || resource == null
+        || uid() in resource.data.get('customerIds', []));
       allow write: if isStaff() && driverId == uid();
     }
 

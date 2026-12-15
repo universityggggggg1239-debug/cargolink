@@ -4,16 +4,22 @@ import 'package:flutter/material.dart';
 
 import 'admin_store.dart';
 import 'pages/dashboard_page.dart';
+import 'pages/chats_page.dart';
 import 'pages/customers_page.dart';
 import 'pages/drivers_page.dart';
+import 'pages/live_map_page.dart';
 import 'pages/pricing_page.dart';
 import 'pages/requests_page.dart';
+import 'pages/saver_groups_page.dart';
 
 enum AdminPage {
   dashboard('Dashboard', Icons.dashboard_outlined),
   requests('Requests', Icons.inbox_outlined),
+  saverGroups('Saver Groups', Icons.groups_outlined),
   drivers('Drivers', Icons.local_shipping_outlined),
+  liveMap('Live Map', Icons.map_outlined),
   customers('Customers', Icons.people_outline),
+  chats('Chats', Icons.forum_outlined),
   pricing('Pricing', Icons.sell_outlined);
 
   const AdminPage(this.label, this.icon);
@@ -67,6 +73,7 @@ class _AdminShellState extends State<AdminShell> {
         final badges = {
           AdminPage.requests: store.countBy(BookingStatus.pending),
           AdminPage.drivers: store.pendingStaff,
+          AdminPage.saverGroups: store.saverQueue.length,
         };
         return Scaffold(
           body: Row(children: [
@@ -94,7 +101,10 @@ class _AdminShellState extends State<AdminShell> {
                         initialFilter: _requestsFilter,
                       ),
                     AdminPage.drivers => DriversPage(store: store),
+                    AdminPage.saverGroups => SaverGroupsPage(store: store),
+                    AdminPage.liveMap => LiveMapPage(store: store),
                     AdminPage.customers => CustomersPage(store: store),
+                    AdminPage.chats => ChatsPage(store: store),
                     AdminPage.pricing => PricingPage(store: store),
                   },
                 ),

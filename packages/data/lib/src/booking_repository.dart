@@ -33,11 +33,8 @@ class BookingRepository {
   }
 
   /// The customer's own bookings, newest first.
-  Stream<List<Booking>> watchMine(String customerId) => _col
-      .where('customerId', isEqualTo: customerId)
-      .orderBy('createdAt', descending: true)
-      .snapshots()
-      .map(_toList);
+  Stream<List<Booking>> watchMine(String customerId) =>
+      _col.where('customerId', isEqualTo: customerId).orderBy('createdAt', descending: true).snapshots().map(_toList);
 
   /// Jobs assigned to a driver (by driverId) or a helper (by helperIds), newest first.
   Stream<List<Booking>> watchAssigned(AppUser me) {
@@ -47,9 +44,12 @@ class BookingRepository {
     return query.snapshots().map((q) => _toList(q)..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
   }
 
+  /// One booking, live. Emits null if it was deleted.
+  Stream<Booking?> watchOne(String id) =>
+      _col.doc(id).snapshots().map((s) => s.exists ? Booking.fromMap(s.id, s.data()!) : null);
+
   /// Every booking (admin only), newest first.
-  Stream<List<Booking>> watchAll() =>
-      _col.orderBy('createdAt', descending: true).limit(500).snapshots().map(_toList);
+  Stream<List<Booking>> watchAll() => _col.orderBy('createdAt', descending: true).limit(500).snapshots().map(_toList);
 
   Future<void> approve(Booking b, DeliveryMode mode) => _col.doc(b.id).update({
         'status': BookingStatus.approved.name,
@@ -65,6 +65,22 @@ class BookingRepository {
         'status': BookingStatus.cancelled.name,
         'cancelledAt': FieldValue.serverTimestamp(),
       });
+
+  /// Driver scanned the customer's QR at pickup (assigned → picked up).
+  Future<void> markPickedUp(Booking b) => _col.doc(b.id).update({
+        'status': BookingStatus.pickedUp.name,
+        'pickupScannedAt': FieldValue.serverTimestamp(),
+      });
+
+  /// Driver scanned the QR again at the drop-off (in transit → delivered).
+  Future<void> markDelivered(Booking b) => _col.doc(b.id).update({
+        'status': BookingStatus.delivered.name,
+        'deliveryScannedAt': FieldValue.serverTimestamp(),
+      });
+
+  /// Driver leaves the pickup point with the cargo on board (status picked up → in transit).
+  /// Allowed by the driver rule, which only lets the driver change the status and scan times.
+  Future<void> startTrip(Booking b) => _col.doc(b.id).update({'status': BookingStatus.inTransit.name});
 
   Future<void> assign(Booking b, AppUser driver, List<AppUser> helpers) => _col.doc(b.id).update({
         'status': BookingStatus.assigned.name,

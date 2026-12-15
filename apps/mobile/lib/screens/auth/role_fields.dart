@@ -74,11 +74,13 @@ class RoleFields extends StatelessWidget {
         ),
       ],
       if (staff)
-        const Padding(
-          padding: EdgeInsets.only(top: 10),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
           child: Text(
-            'The admin checks and verifies every driver and helper before they get jobs.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+            'After sign-up you upload a photo of your CNIC'
+            '${role == UserRole.driver ? ' and driving licence' : ''}. '
+            'The admin checks it and verifies you before you get jobs.',
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),
         ),
     ]);

@@ -2,6 +2,7 @@ import 'package:cargolink_core/cargolink_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'upload_service.dart';
 import 'user_repository.dart';
 
 /// Login, sign-up and logout with Firebase Authentication.
@@ -97,6 +98,7 @@ class AuthRepository {
       if (e.code == 'unavailable') return 'No internet connection.';
       return e.message ?? 'Something went wrong (${e.code}).';
     }
+    if (e is UploadException) return e.message;
     return 'Something went wrong: $e';
   }
 }

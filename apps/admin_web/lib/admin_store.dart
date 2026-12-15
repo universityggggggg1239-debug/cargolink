@@ -28,6 +28,22 @@ class CustomerSummary {
   final DateTime? lastBooking;
 }
 
+/// The chat of one booking, oldest message first.
+class ChatThread {
+  const ChatThread({required this.bookingId, required this.booking, required this.messages});
+
+  final String bookingId;
+
+  /// Null if the booking was deleted.
+  final Booking? booking;
+  final List<ChatMessage> messages;
+
+  ChatMessage get last => messages.last;
+
+  /// Messages that broke the chat rules (a phone number slipped in), for the admin to notice.
+  int get flagged => messages.where((m) => ChatRules.containsPhoneNumber(m.text)).length;
+}
+
 /// Where a "Needs attention" row sends the admin.
 enum AttentionTarget { requests, drivers }
 
@@ -58,8 +74,20 @@ class AdminStore extends ChangeNotifier {
         customers = v;
         notifyListeners();
       }, onError: _onError),
+      LocationRepository.instance.watchAll().listen((v) {
+        locations = v;
+        notifyListeners();
+      }, onError: _onError),
+      SaverGroupRepository.instance.watchAll().listen((v) {
+        saverGroups = v;
+        notifyListeners();
+      }, onError: _onError),
       PricingRepository.instance.watch().listen((v) {
         pricing = v;
+        notifyListeners();
+      }, onError: _onError),
+      ChatRepository.instance.watchRecentAll().listen((v) {
+        messages = v;
         notifyListeners();
       }, onError: _onError),
     ];
@@ -75,8 +103,56 @@ class AdminStore extends ChangeNotifier {
   bool bookingsLoaded = false;
   List<AppUser> staff = [];
   List<AppUser> customers = [];
+
+  /// Drivers currently sharing their position (live map), freshest first.
+  List<DriverLocation> locations = [];
+
+  /// Saver groups, newest first.
+  List<SaverGroup> saverGroups = [];
   PricingConfig pricing = PricingConfig.defaults;
+
+  /// Latest chat messages across all bookings, newest first: (bookingId, message).
+  List<(String, ChatMessage)> messages = [];
+
+  /// One conversation per booking, the most recently active first.
+  List<ChatThread> get chatThreads {
+    final byBooking = <String, List<ChatMessage>>{};
+    for (final (id, m) in messages) {
+      (byBooking[id] ??= []).add(m);
+    }
+    final bookingById = {for (final b in bookings) b.id: b};
+    return [
+      for (final e in byBooking.entries)
+        ChatThread(
+          bookingId: e.key,
+          booking: bookingById[e.key],
+          messages: e.value.reversed.toList(),
+        ),
+    ];
+  }
+
   String? error;
+
+  /// Approved Saver bookings waiting to be put in a shared vehicle, oldest first.
+  List<Booking> get saverQueue => bookings.where(SaverPlanner.isGroupable).toList().reversed.toList();
+
+  /// The bookings of [g], in the group's order (any that were deleted are skipped).
+  List<Booking> bookingsOf(SaverGroup g) {
+    final byId = {for (final b in bookings) b.id: b};
+    return [
+      for (final id in g.bookingIds)
+        if (byId[id] != null) byId[id]!
+    ];
+  }
+
+  Future<String> createSaverGroup({
+    required List<Booking> bookings,
+    required VehicleType vehicleType,
+    required AppUser driver,
+    required List<AppUser> helpers,
+  }) =>
+      SaverGroupRepository.instance
+          .create(bookings: bookings, vehicleType: vehicleType, driver: driver, helpers: helpers);
 
   void _onError(Object e) {
     error = AuthRepository.friendlyError(e);
@@ -154,8 +230,10 @@ class AdminStore extends ChangeNotifier {
       if (v == null || b.status == BookingStatus.rejected || b.status == BookingStatus.cancelled) continue;
       counts[v] = (counts[v] ?? 0) + 1;
     }
-    return [for (final v in VehicleType.values) if (counts[v] != null) (v, counts[v]!)]
-      ..sort((a, b) => b.$2.compareTo(a.$2));
+    return [
+      for (final v in VehicleType.values)
+        if (counts[v] != null) (v, counts[v]!)
+    ]..sort((a, b) => b.$2.compareTo(a.$2));
   }
 
   // ---------------------------------------------------------------- charts

@@ -15,8 +15,7 @@ class DemoData {
     _b('1038', 'Maryam', 'Lahore', 'Faisalabad', 180, BookingStatus.approved, DeliveryMode.saver,
         const CargoItem(name: 'Cartons', lengthCm: 50, widthCm: 40, heightCm: 40, weightKg: 15, quantity: 6),
         inter: true),
-    _b('1037', 'Faisal', 'Township, Lahore', 'Bahria Town, Lahore', 20, BookingStatus.rejected,
-        DeliveryMode.express,
+    _b('1037', 'Faisal', 'Township, Lahore', 'Bahria Town, Lahore', 20, BookingStatus.rejected, DeliveryMode.express,
         const CargoItem(name: 'Washing machine', lengthCm: 60, widthCm: 60, heightCm: 85, weightKg: 70)),
   ];
 
@@ -24,8 +23,8 @@ class DemoData {
   static const List<int> shipmentsThisWeek = [9, 13, 10, 16, 12, 19, 8];
   static const List<String> weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  static Booking _b(String n, String name, String from, String to, double km, BookingStatus status,
-      DeliveryMode mode, CargoItem item,
+  static Booking _b(
+      String n, String name, String from, String to, double km, BookingStatus status, DeliveryMode mode, CargoItem item,
       {bool inter = false}) {
     final route = inter ? RouteType.interCity : RouteType.intraCity;
     final q = PricingEngine.quote(items: [item], distanceKm: km, routeType: route);

@@ -115,7 +115,6 @@ class _RequestCardState extends State<_RequestCard> {
   @override
   Widget build(BuildContext context) {
     final b = widget.booking;
-    final item = b.items.isEmpty ? null : b.items.first;
     final pending = b.status == BookingStatus.pending;
     final shownPrice = pending ? (_mode == DeliveryMode.saver ? b.priceSaver : b.priceExpress) : b.price;
     const muted = TextStyle(color: AppColors.textSecondary);
@@ -139,12 +138,15 @@ class _RequestCardState extends State<_RequestCard> {
         const SizedBox(height: 10),
         Wrap(spacing: 28, runSpacing: 8, children: [
           _Info('Route', '${b.pickup.address} → ${b.drop.address} (${b.distanceKm.toStringAsFixed(0)} km)'),
-          if (item != null)
+          if (b.items.isNotEmpty)
             _Info(
-                'Cargo',
-                '${item.quantity > 1 ? '${item.quantity} × ' : ''}${item.name}, '
-                    '${item.lengthCm.toStringAsFixed(0)}×${item.widthCm.toStringAsFixed(0)}×${item.heightCm.toStringAsFixed(0)} cm, '
-                    '${b.totalKg.toStringAsFixed(0)} kg'),
+              b.items.length == 1 ? 'Cargo' : 'Cargo (${b.items.length} items)',
+              [
+                    for (final i in b.items)
+                      '${i.label}, ${i.sizeLabel}, ${i.totalWeightKg.toStringAsFixed(0)} kg${i.measuredByAR ? ' (AR)' : ''}'
+                  ].join('\n') +
+                  (b.items.length > 1 ? '\nTotal ${b.totalKg.toStringAsFixed(0)} kg' : ''),
+            ),
           _Info('Suggested', '${b.suggestedVehicle?.label ?? '-'} · ${b.suggestedHelpers} helper(s)'),
           _Info('Saver / Express', '${formatPkr(b.priceSaver)} / ${formatPkr(b.priceExpress)}'),
           if (b.driverName != null)
@@ -188,7 +190,15 @@ class _RequestCardState extends State<_RequestCard> {
                 child: const Text('APPROVE'),
               ),
             ),
-          ] else if (b.status == BookingStatus.approved || b.status == BookingStatus.assigned)
+          ] else if (b.saverGroupId != null)
+            // Reassigning one booking would split it from its shared vehicle.
+            const Chip(
+              avatar: Icon(Icons.groups_outlined, size: 18, color: AppColors.orange),
+              label: Text('In a Saver group'),
+              backgroundColor: AppColors.orangeTint,
+              side: BorderSide.none,
+            )
+          else if (b.status == BookingStatus.approved || b.status == BookingStatus.assigned)
             SizedBox(
               width: 160,
               child: ElevatedButton(

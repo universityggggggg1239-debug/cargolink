@@ -24,6 +24,13 @@ class CargoItem {
   double get volumeM3 => volumeCm3 / 1000000;
   double get totalWeightKg => weightKg * quantity;
 
+  /// "120 × 80 × 70 cm"
+  String get sizeLabel =>
+      '${lengthCm.toStringAsFixed(0)} × ${widthCm.toStringAsFixed(0)} × ${heightCm.toStringAsFixed(0)} cm';
+
+  /// "2 × Chair" or "Sofa set"
+  String get label => quantity > 1 ? '$quantity × $name' : name;
+
   CargoItem copyWith({
     String? name,
     double? lengthCm,

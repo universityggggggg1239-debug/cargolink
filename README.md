@@ -38,7 +38,7 @@ firebase.json      Firebase CLI config (rules, hosting for the admin site, local
 | Chat translation (6 languages) | Gemini through Firebase AI Logic (`firebase_ai`), free tier |
 | Voice → text | `speech_to_text` (on-device) |
 | QR | `qr_flutter`, `mobile_scanner` |
-| AR | ARCore through `ar_flutter_plugin_2` |
+| AR | ARCore through `ar_flutter_plugin_plus` |
 | Admin website hosting | Firebase Hosting |
 
 ## Setup (each team member, once)
@@ -90,6 +90,32 @@ An email that contains `driver` (e.g. `driver@test.com`) opens the **driver** ap
 5. In `apps/mobile` and in `apps/admin_web` run `flutterfire configure` (pick the cargolink project).
 6. From the repo root: `firebase deploy --only firestore` (uploads the rules and indexes).
 7. Make the first admin by hand: in Firestore, set `users/{yourUid}.role = "admin"`.
+8. Chat translation: Firebase console → **Build → AI Logic → Get started** → choose the **Gemini Developer API**.
+
+## Photo uploads: CNIC and licence (Cloudinary, once)
+
+1. Make a free account at https://cloudinary.com and copy the **Cloud name** from the dashboard.
+2. **Settings → Upload → Upload presets → Add upload preset**: Signing mode **Unsigned**, folder `cargolink`.
+   Leave "Use filename" off, so every photo gets a random name that cannot be guessed. Save, and copy the preset name.
+3. Put both values in `packages/data/lib/src/upload_service.dart` (`cloudName`, `uploadPreset`).
+
+The photo links are stored only on the user's own profile (`users/{uid}`), which only that user and the admin can read.
+Once the admin verifies someone, the Firestore rules stop them changing their CNIC or licence photo.
+
+## AR measurement (ARCore)
+
+On the booking form, **Scan with AR** opens the camera. For length, width and height the customer taps
+two points (one at each end of the edge), and the app works out the distance in centimetres. **Use this size**
+fills in the item's L × W × H, which the customer can still correct by hand. Items measured this way are
+saved with `measuredByAR: true` and show "(AR)" in the admin Requests card.
+
+- Needs an Android phone that supports ARCore, with **Google Play Services for AR** installed (the app asks for it).
+  On other phones the screen explains this and the customer types the size instead.
+- Point the camera at the floor and move the phone slowly until dots appear before tapping.
+  Expect a few cm of error.
+- We use `ar_flutter_plugin_plus` because `ar_flutter_plugin_2` needs an older `geolocator` than live tracking.
+  It asks Gradle for Java 17 exactly; `apps/mobile/android/build.gradle.kts` lets it use the JDK that runs Gradle.
+  Flutter warns that the plugin still applies the Kotlin Gradle plugin, which is a warning only for now.
 
 ## Price formula
 

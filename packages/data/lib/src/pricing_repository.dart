@@ -6,8 +6,7 @@ class PricingRepository {
   PricingRepository._();
   static final instance = PricingRepository._();
 
-  DocumentReference<Map<String, dynamic>> get _doc =>
-      FirebaseFirestore.instance.collection('config').doc('pricing');
+  DocumentReference<Map<String, dynamic>> get _doc => FirebaseFirestore.instance.collection('config').doc('pricing');
 
   Stream<PricingConfig> watch() => _doc.snapshots().map((s) => PricingConfig.fromMap(s.data()));
 

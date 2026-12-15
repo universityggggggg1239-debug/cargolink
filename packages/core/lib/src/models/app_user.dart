@@ -14,6 +14,7 @@ class AppUser {
     this.vehicleType,
     this.vehiclePlate,
     this.cnicUrl,
+    this.licenceUrl,
   });
 
   final String uid;
@@ -30,7 +31,15 @@ class AppUser {
   /// Drivers only.
   final VehicleType? vehicleType;
   final String? vehiclePlate;
+
+  /// Photo of the CNIC (drivers and helpers), checked by the admin before verifying.
   final String? cnicUrl;
+
+  /// Photo of the driving licence (drivers only).
+  final String? licenceUrl;
+
+  /// Every document the admin needs to see has been uploaded.
+  bool get hasDocuments => cnicUrl != null && (role != UserRole.driver || licenceUrl != null);
 
   bool get isStaff => role == UserRole.driver || role == UserRole.helper;
 
@@ -45,6 +54,7 @@ class AppUser {
         'vehicleType': vehicleType?.name,
         'vehiclePlate': vehiclePlate,
         'cnicUrl': cnicUrl,
+        'licenceUrl': licenceUrl,
       };
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> m) => AppUser(
@@ -61,5 +71,6 @@ class AppUser {
             : enumByName(VehicleType.values, m['vehicleType'] as String?, VehicleType.loaderRickshaw),
         vehiclePlate: m['vehiclePlate'] as String?,
         cnicUrl: m['cnicUrl'] as String?,
+        licenceUrl: m['licenceUrl'] as String?,
       );
 }

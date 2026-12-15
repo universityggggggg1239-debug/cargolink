@@ -25,7 +25,7 @@ class BookingTile extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${b.code} · ${b.items.isEmpty ? 'Cargo' : b.items.first.name}',
+                Text('${b.code} · ${b.cargoSummary}',
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 4),
                 Text('${b.pickup.address} → ${b.drop.address}', style: muted),

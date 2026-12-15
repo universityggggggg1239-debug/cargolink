@@ -50,8 +50,7 @@ void main() {
     });
 
     test('cancelled after approval keeps the approved step', () {
-      final s = BookingProgress.steps(
-          _booking(BookingStatus.cancelled, approvedAt: DateTime(2026, 12, 1, 11)));
+      final s = BookingProgress.steps(_booking(BookingStatus.cancelled, approvedAt: DateTime(2026, 12, 1, 11)));
       expect(s.map((e) => e.label), ['Requested', 'Approved', 'Cancelled']);
       expect(s[1].time, DateTime(2026, 12, 1, 11));
     });

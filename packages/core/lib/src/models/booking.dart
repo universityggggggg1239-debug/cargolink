@@ -95,9 +95,17 @@ class Booking {
 
   double get totalKg => items.fold<double>(0, (s, i) => s + i.totalWeightKg);
   double get totalVolumeM3 => items.fold<double>(0, (s, i) => s + i.volumeM3);
+
+  /// Short name for lists: "Sofa set", "2 × Chair" or "Sofa set + 2 more".
+  String get cargoSummary => items.isEmpty
+      ? 'Cargo'
+      : items.length == 1
+          ? items.first.label
+          : '${items.first.label} + ${items.length - 1} more';
   double get price => finalPrice ?? (mode == DeliveryMode.saver ? priceSaver : priceExpress);
 
   Booking copyWith({
+    List<CargoItem>? items,
     BookingStatus? status,
     DeliveryMode? mode,
     double? finalPrice,
@@ -118,7 +126,7 @@ class Booking {
         pickup: pickup,
         drop: drop,
         distanceKm: distanceKm,
-        items: items,
+        items: items ?? this.items,
         mode: mode ?? this.mode,
         priceSaver: priceSaver,
         priceExpress: priceExpress,
@@ -184,8 +192,7 @@ class Booking {
         drop: Place.fromMap((m['drop'] as Map?)?.cast<String, dynamic>()),
         distanceKm: (m['distanceKm'] as num?)?.toDouble() ?? 0,
         items: [
-          for (final i in (m['items'] as List? ?? const []))
-            CargoItem.fromMap((i as Map).cast<String, dynamic>()),
+          for (final i in (m['items'] as List? ?? const [])) CargoItem.fromMap((i as Map).cast<String, dynamic>()),
         ],
         mode: enumByName(DeliveryMode.values, m['mode'] as String?, DeliveryMode.express),
         priceSaver: (m['priceSaver'] as num?)?.toDouble() ?? 0,
